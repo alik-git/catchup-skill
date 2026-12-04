@@ -1,6 +1,6 @@
 ---
 name: catchup
-description: Recover reliable context from prior Codex and Claude chats before continuing work. Use when asked to read past chats, catch up, orient yourself, continue prior work, recover a known workflow, or establish what actually happened.
+description: Recover reliable context from prior coding-agent chats and memories (Codex, Claude Code, Antigravity) before continuing work. Use when asked to read past chats, catch up, orient yourself, continue prior work, recover a known workflow, or establish what actually happened.
 ---
 
 # Catch Up
@@ -18,22 +18,27 @@ Build a concise, evidence-backed model of prior work. This is not a generic tran
 ## Workflow
 
 1. Identify the question to answer, likely time window, and distinctive terms: project names, errors, PRs, filenames, people, dates, or commands.
-2. Make a quick targeted pass over any available durable memory, worklogs, task notes, or project index. Treat it as an index, not current truth.
-3. Search both Codex and Claude history with `agent-chat-reader` when it is available:
+2. Make a quick targeted pass over available durable memory, worklogs, task notes, or project indexes across agents—especially when running in a different agent than the one that did the prior work. Treat memory as an index, not current truth:
+   - Codex memories: `~/.codex/memories/memory_summary.md`, `~/.codex/memories/MEMORY.md`, and `~/.codex/memories_v2/memory_summary.md`
+   - Claude Code memories: `~/.claude/projects/*/memory/MEMORY.md`
+3. Search prior chat history across the relevant agents and hosts:
+   - **Codex and Claude Code** (`agent-chat-reader`, when available):
 
-   ```bash
-   agent-chat-reader --find "<distinctive term>" --limit 30 --show-timestamps
-   agent-chat-reader --source codex --find "<term>" --limit 20
-   agent-chat-reader --source claude --find "<term>" --limit 20
-   ```
+     ```bash
+     agent-chat-reader --find "<distinctive term>" --limit 30 --show-timestamps
+     agent-chat-reader --source codex --find "<term>" --limit 20
+     agent-chat-reader --source claude --find "<term>" --limit 20
+     ```
 
-   Read selected sessions directly:
+     Read selected sessions directly:
 
-   ```bash
-   agent-chat-reader <session-id> --show-timestamps
-   ```
+     ```bash
+     agent-chat-reader <session-id> --show-timestamps
+     ```
 
-   Start broad, then search newly discovered identifiers. Use `--source codex-side` or `--include-subagents` only when relevant. If the index fails, follow its documented refresh path or fall back to local session files; do not stop after one search error.
+     Start broad, then search newly discovered identifiers. Use `--source codex-side` or `--include-subagents` only when relevant. If the index fails, follow its documented refresh path or fall back to local session files; do not stop after one search error.
+   - **Antigravity**: check `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (start with compact `transcript.jsonl`; read matching lines in `transcript_full.jsonl` only when fields are truncated).
+   - **Other machines**: chat history and memories are machine-local. If the prior work may have run on another host listed in the user's machine inventory, inspect that host's memories and run `agent-chat-reader` over SSH too (use a login shell or `~/.local/bin/agent-chat-reader` when non-interactive SSH omits user-local paths from `PATH`).
 4. Widen only to sources that answer the question: worklogs for decisions, repository/GitHub for code and CI, artifacts for recorded outcomes, Slack/tickets for coordination, and permitted read-only checks for current state.
 5. Reconcile material claims:
 
